@@ -24,12 +24,16 @@ public class LaserMovement : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
-            Debug.Log("Player Died!");
+            PlayerController player = other.GetComponent<PlayerController>();
+
+            if (player != null)
+            {
+                player.Die();
+            }
         }
     }
 
     //Slowly increases the laser's speed
-    //
     void IncreaseSpeed()
     {
         if (moveSpeed < maxSpeed)

@@ -1,11 +1,15 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class PlayerController : MonoBehaviour
 {
     [SerializeField] private float moveSpeed = 5f;
     [SerializeField] private float gravityStrength = 3f;
     [SerializeField] private float gravityCooldown = 3f;
+    [SerializeField] private GameObject gameOverText;
+    [SerializeField] private ScoreManager scoreManager;
+    [SerializeField] private GameObject restartButton;
 
     private Rigidbody2D rb;
     private bool gravityDown = true;
@@ -50,5 +54,27 @@ public class PlayerController : MonoBehaviour
         {
             rb.gravityScale = -gravityStrength;
         }
+    }
+    //Called when the player dies
+    public void Die()
+    {
+        //Stops the player score
+        scoreManager.StopScore();
+
+        //Shows the Game Over scene
+        gameOverText.SetActive(true);
+
+        //Hides the player
+        gameObject.SetActive(false);
+
+        //Shows the Restart button
+        gameObject.SetActive(false);
+
+    }
+
+    // Restarts the current level
+    public void RestartGame()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 }
