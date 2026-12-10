@@ -1,15 +1,16 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using System.Collections;
 
 public class PlayerController : MonoBehaviour
 {
     [SerializeField] private float moveSpeed = 5f;
     [SerializeField] private float gravityStrength = 3f;
     [SerializeField] private float gravityCooldown = 3f;
-    [SerializeField] private GameObject gameOverText;
     [SerializeField] private ScoreManager scoreManager;
     [SerializeField] private GameObject restartButton;
+    [SerializeField] private GameObject gameOverPanel;
 
     private Rigidbody2D rb;
     private bool gravityDown = true;
@@ -23,10 +24,17 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        // Checks for the Space bar on computer
+        bool spacePressed = Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
+
+        //Checks for the screen been touch on mobile
+        bool screenTouched = Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame;
+
         //Checks if the player pressed the space bar this frame 
-        if (Keyboard.current.spaceKey.wasPressedThisFrame)
+        if ((spacePressed || screenTouched) && canChangeGraity)
         {
             ShiftGravity();
+            StartCoroutine(GravityCooldown());
         }
     }
 
@@ -55,6 +63,18 @@ public class PlayerController : MonoBehaviour
             rb.gravityScale = -gravityStrength;
         }
     }
+
+    // Prevents the player from shifting gravity again
+    // until the cooldown finishes
+    IEnumerator GravityCooldown()
+    {
+        canChangeGraity = false;
+
+        yield return new WaitForSeconds(gravityCooldown);
+
+        canChangeGraity = true;
+    }
+
     //Called when the player dies
     public void Die()
     {
@@ -62,7 +82,7 @@ public class PlayerController : MonoBehaviour
         scoreManager.StopScore();
 
         //Shows the Game Over scene
-        gameOverText.SetActive(true);
+        gameOverPanel.SetActive(true);
 
         //Hides the player
         gameObject.SetActive(false);
