@@ -11,6 +11,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private ScoreManager scoreManager;
     [SerializeField] private GameObject restartButton;
     [SerializeField] private GameObject gameOverPanel;
+    [SerializeField] private float boostSpeed = 8f;
+    [SerializeField] private float boostTime = 3f;
 
     private Rigidbody2D rb;
     private bool gravityDown = true;
@@ -96,5 +98,24 @@ public class PlayerController : MonoBehaviour
     public void RestartGame()
     {
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    public void SpeedBoost()
+    {
+        StartCoroutine(SpeedBoostCoroutine());
+    }
+
+    IEnumerator SpeedBoostCoroutine()
+    {
+        float normalSpeed = moveSpeed;
+
+        // Makes player faster
+        moveSpeed = boostSpeed;
+
+        // Keeps boost active for a few seconds
+        yield return new WaitForSeconds(boostTime);
+
+        // Returns to normal speed
+        moveSpeed = normalSpeed;
     }
 }
