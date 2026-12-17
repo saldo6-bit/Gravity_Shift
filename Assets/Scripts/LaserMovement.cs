@@ -28,7 +28,16 @@ public class LaserMovement : MonoBehaviour
 
             if (player != null)
             {
-                player.Die();
+                bool shieldWasUsed = player.UseShield();
+
+                if (shieldWasUsed)
+                {
+                    PushBack();
+                }
+                else
+                {
+                    player.Die();
+                }
             }
         }
     }
@@ -40,5 +49,10 @@ public class LaserMovement : MonoBehaviour
         {
             moveSpeed += speedIncrease * Time.deltaTime;
         }
+    }
+
+    public void PushBack()
+    {
+        transform.position += Vector3.left * 5f;
     }
 }

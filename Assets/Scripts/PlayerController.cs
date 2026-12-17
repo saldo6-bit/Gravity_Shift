@@ -13,10 +13,13 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private GameObject gameOverPanel;
     [SerializeField] private float boostSpeed = 8f;
     [SerializeField] private float boostTime = 3f;
+    [SerializeField] private GameObject shieldVisual;
 
     private Rigidbody2D rb;
     private bool gravityDown = true;
     private bool canChangeGraity = true;
+    private bool hasShield = false;
+    private bool isInvincible = false;
 
     void Start()
     {
@@ -80,6 +83,24 @@ public class PlayerController : MonoBehaviour
     //Called when the player dies
     public void Die()
     {
+        // Don't take damage while temporarily invincible
+        if (isInvincible)
+        {
+            return;
+        }
+
+        // Uses the shield instead of player dying
+        if (hasShield)
+        {
+            hasShield = false;
+
+            shieldVisual.SetActive(false);
+
+            StartCoroutine(ShieldProtection());
+
+            return;
+        }
+
         //Stops the player score
         scoreManager.StopScore();
 
@@ -117,5 +138,37 @@ public class PlayerController : MonoBehaviour
 
         // Returns to normal speed
         moveSpeed = normalSpeed;
+    }
+
+    public void ActivateSheild()
+    {
+        hasShield = true;
+
+        shieldVisual.SetActive(true);
+    }
+
+    IEnumerator ShieldProtection()
+    {
+        isInvincible = true;
+
+        yield return new WaitForSeconds(1f);
+
+        isInvincible = false;
+    }
+
+    public bool UseShield()
+    {
+        if (hasShield)
+        {
+            hasShield = false;
+
+            shieldVisual.SetActive(false);
+
+            StartCoroutine(ShieldProtection());
+
+            return true;
+        }
+
+        return false;
     }
 }

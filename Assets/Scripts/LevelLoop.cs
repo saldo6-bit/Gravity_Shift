@@ -5,7 +5,9 @@ public class LevelLoop : MonoBehaviour
     [SerializeField] private Transform player;
     [SerializeField] private float levelLength = 100f;
     [SerializeField] private LevelManager levelManager;
-    [SerializeField] private GameObject speedPowerUp;
+    [SerializeField] private PowerUpSpawner powerUpSpawn1;
+    [SerializeField] private PowerUpSpawner powerUpSpawn2;
+    [SerializeField] private PowerUpSpawner powerUpSpawn3;
 
     // Update is called once per frame
     void Update()
@@ -25,12 +27,23 @@ public class LevelLoop : MonoBehaviour
     //Moves this level piece back in front of the player
     void MoveLevelPiece()
     {
+        // Moves this level piece back in front
         levelManager.MovePieceToFront(gameObject);
 
-        // Turns the power-up back on when this level piece is recycled
-        if (speedPowerUp != null)
+        // Randomizes the power-ups again
+        if (powerUpSpawn1 != null)
         {
-            speedPowerUp.SetActive(true);
+            powerUpSpawn1.RandomizePowerUp();
+        }
+
+        if (powerUpSpawn2 != null)
+        {
+            powerUpSpawn2.RandomizePowerUp();
+        }
+
+        if (powerUpSpawn3 != null)
+        {
+            powerUpSpawn3.RandomizePowerUp();
         }
     }
 }
